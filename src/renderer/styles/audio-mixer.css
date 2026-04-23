@@ -1,0 +1,242 @@
+/* ===== Audio Mixer Styles ===== */
+
+.audio-mixer {
+  display: flex;
+  height: 150px;
+  padding: var(--space-3) var(--space-4);
+  gap: var(--space-2);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Channel Strip */
+.audio-channel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 60px;
+  max-width: 70px;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.audio-channel.master-channel {
+  border-color: var(--color-accent-yellow);
+  min-width: 70px;
+}
+
+.audio-channel.bus-channel {
+  border-color: var(--color-accent-purple);
+}
+
+.audio-channel-label {
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-align: center;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Fader */
+.audio-fader-container {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 80px;
+  width: 100%;
+}
+
+.audio-meter {
+  width: 6px;
+  height: 100%;
+  background: var(--color-meter-bg);
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+
+.audio-meter-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-radius: 1px;
+  transition: height 50ms linear;
+  background: linear-gradient(to top,
+    var(--color-meter-green) 0%,
+    var(--color-meter-green) 60%,
+    var(--color-meter-yellow) 60%,
+    var(--color-meter-yellow) 80%,
+    var(--color-meter-orange) 80%,
+    var(--color-meter-orange) 90%,
+    var(--color-meter-red) 90%,
+    var(--color-meter-red) 100%
+  );
+}
+
+.audio-meter-peak {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--color-meter-red);
+}
+
+.audio-fader {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.audio-fader input[type="range"] {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 80px;
+  height: 100%;
+  margin: 0;
+}
+
+.audio-fader input[type="range"]::-webkit-slider-track {
+  width: 4px;
+  height: 100%;
+}
+
+.audio-fader input[type="range"]::-webkit-slider-thumb {
+  width: 20px;
+  height: 10px;
+  border-radius: 2px;
+  margin-left: -8px;
+}
+
+/* dB value */
+.audio-db-value {
+  font-size: 8px;
+  font-family: var(--font-mono);
+  color: var(--color-text-muted);
+  text-align: center;
+  min-width: 28px;
+}
+
+/* Channel controls */
+.audio-channel-controls {
+  display: flex;
+  gap: var(--space-1);
+  width: 100%;
+}
+
+.audio-ctrl-btn {
+  flex: 1;
+  padding: 1px 0;
+  font-size: 8px;
+  font-weight: 700;
+  text-align: center;
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  cursor: pointer;
+  background: var(--color-bg-primary);
+  color: var(--color-text-muted);
+  transition: all var(--transition-fast);
+  line-height: 1.4;
+}
+
+.audio-ctrl-btn:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+
+.audio-ctrl-btn.mute-btn.active {
+  background: var(--color-accent-red);
+  border-color: var(--color-accent-red);
+  color: #fff;
+}
+
+.audio-ctrl-btn.solo-btn.active {
+  background: var(--color-accent-yellow);
+  border-color: var(--color-accent-yellow);
+  color: var(--color-text-inverse);
+}
+
+.audio-ctrl-btn.afv-btn.active {
+  background: var(--color-accent-green);
+  border-color: var(--color-accent-green);
+  color: #fff;
+}
+
+/* Bus assignment */
+.audio-bus-assign {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+}
+
+.audio-bus-btn {
+  flex: 1;
+  padding: 1px 0;
+  font-size: 7px;
+  font-weight: 700;
+  text-align: center;
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  cursor: pointer;
+  background: var(--color-bg-primary);
+  color: var(--color-text-muted);
+  transition: all var(--transition-fast);
+}
+
+.audio-bus-btn:hover {
+  background: var(--color-bg-hover);
+}
+
+.audio-bus-btn.active {
+  background: var(--color-accent-purple);
+  border-color: var(--color-accent-purple);
+  color: #fff;
+}
+
+/* Pan control */
+.audio-pan {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.audio-pan input[type="range"] {
+  height: 4px;
+}
+
+.audio-pan-label {
+  font-size: 7px;
+  color: var(--color-text-muted);
+}
+
+/* Separator between channels and master */
+.audio-separator {
+  width: 1px;
+  height: 100%;
+  background: var(--color-border);
+  margin: 0 var(--space-2);
+  flex-shrink: 0;
+}
+
+/* Per-input audio channels */
+.audio-channel.input-channel {
+  border-color: var(--color-border);
+}
+
+.audio-channel.input-channel.preview-active {
+  border-color: var(--color-preview);
+}
+
+.audio-channel.input-channel.program-active {
+  border-color: var(--color-program);
+}

@@ -1,0 +1,244 @@
+/* ===== Dialog / Settings Styles ===== */
+
+/* Add Input Dialog */
+.add-input-dialog {
+  min-width: 550px;
+}
+
+.add-input-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+}
+
+.add-input-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.add-input-option:hover {
+  background: var(--color-bg-hover);
+  border-color: var(--color-accent-blue);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.add-input-option .icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.add-input-option .icon.camera { background: rgba(74, 144, 217, 0.2); color: var(--color-accent-blue); }
+.add-input-option .icon.video { background: rgba(155, 89, 182, 0.2); color: var(--color-accent-purple); }
+.add-input-option .icon.image { background: rgba(46, 204, 113, 0.2); color: var(--color-accent-green); }
+.add-input-option .icon.audio { background: rgba(241, 196, 15, 0.2); color: var(--color-accent-yellow); }
+.add-input-option .icon.color { background: rgba(243, 156, 18, 0.2); color: var(--color-accent-orange); }
+.add-input-option .icon.screen { background: rgba(26, 188, 156, 0.2); color: var(--color-accent-cyan); }
+.add-input-option .icon.browser { background: rgba(74, 144, 217, 0.2); color: var(--color-accent-blue); }
+.add-input-option .icon.ndi { background: rgba(155, 89, 182, 0.2); color: var(--color-accent-purple); }
+.add-input-option .icon.title { background: rgba(231, 76, 60, 0.2); color: var(--color-accent-red); }
+.add-input-option .icon.list { background: rgba(46, 204, 113, 0.2); color: var(--color-accent-green); }
+
+.add-input-option .label {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+/* Settings Dialog */
+.settings-dialog {
+  min-width: 700px;
+  max-width: 800px;
+}
+
+.settings-layout {
+  display: flex;
+  min-height: 400px;
+}
+
+.settings-sidebar {
+  width: 160px;
+  border-right: 1px solid var(--color-border);
+  padding: var(--space-3) 0;
+  flex-shrink: 0;
+}
+
+.settings-nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  transition: all var(--transition-fast);
+}
+
+.settings-nav-item:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+
+.settings-nav-item.active {
+  background: var(--color-bg-active);
+  color: var(--color-accent-blue);
+  border-left: 2px solid var(--color-accent-blue);
+}
+
+.settings-content {
+  flex: 1;
+  padding: var(--space-6);
+  overflow-y: auto;
+}
+
+.settings-section {
+  margin-bottom: var(--space-8);
+}
+
+.settings-section h3 {
+  font-size: var(--font-size-lg);
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+}
+
+/* Input Settings Dialog */
+.input-settings-dialog {
+  min-width: 600px;
+}
+
+.input-settings-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--space-5);
+}
+
+.input-settings-tab {
+  padding: var(--space-3) var(--space-5);
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  border-bottom: 2px solid transparent;
+  transition: all var(--transition-fast);
+}
+
+.input-settings-tab:hover {
+  color: var(--color-text-primary);
+}
+
+.input-settings-tab.active {
+  color: var(--color-accent-blue);
+  border-bottom-color: var(--color-accent-blue);
+}
+
+/* Color picker for color input */
+.color-picker-section {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.color-preview-box {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.color-presets {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: var(--space-2);
+}
+
+.color-preset {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all var(--transition-fast);
+}
+
+.color-preset:hover {
+  transform: scale(1.15);
+  border-color: var(--color-text-primary);
+}
+
+/* Stream settings */
+.stream-destination {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-4);
+  background: var(--color-bg-tertiary);
+}
+
+.stream-destination-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.stream-destination-header .stream-num {
+  font-weight: 700;
+  color: var(--color-accent-blue);
+}
+
+/* GT Title Designer (basic) */
+.gt-designer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.gt-canvas-container {
+  position: relative;
+  background: #000;
+  aspect-ratio: 16/9;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.gt-toolbar {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-bg-tertiary);
+  border-radius: var(--radius-md);
+}
+
+.gt-properties {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+/* Confirm dialog */
+.confirm-dialog {
+  min-width: 350px;
+  max-width: 400px;
+}
+
+.confirm-dialog .confirm-message {
+  padding: var(--space-4) 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-primary);
+  line-height: 1.5;
+}

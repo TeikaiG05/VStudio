@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>VStudio - External Output</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #000;
+      cursor: none;
+    }
+    canvas {
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="external-canvas" width="1920" height="1080"></canvas>
+
+  <script>
+    /**
+     * External Output - Receives program frames from main window via IPC
+     * Renders the program output fullscreen on a secondary display / projector
+     */
+    const canvas = document.getElementById('external-canvas');
+    const ctx = canvas.getContext('2d');
+
+    // Fit canvas to screen
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Draw "waiting" screen
+    function drawWaiting() {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#333';
+      ctx.font = 'bold 28px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('VStudio External Output', canvas.width / 2, canvas.height / 2 - 20);
+      ctx.font = '16px Inter, sans-serif';
+      ctx.fillStyle = '#555';
+      ctx.fillText('Waiting for program feed...', canvas.width / 2, canvas.height / 2 + 20);
+    }
+    drawWaiting();
+
+    // Listen for frame data from main window via IPC
+    if (window.electronAPI) {
+      window.electronAPI.on('external:frame', (frameData) => {
+        if (frameData && frameData.bitmap) {
+          const img = new Image();
+          img.onload = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // Letterbox / contain fit
+            const srcAspect = img.width / img.height;
+            const dstAspect = canvas.width / canvas.height;
+            let dx = 0, dy = 0, dw = canvas.width, dh = canvas.height;
+            if (srcAspect > dstAspect) {
+              dh = canvas.width / srcAspect;
+              dy = (canvas.height - dh) / 2;
+            } else {
+              dw = canvas.height * srcAspect;
+              dx = (canvas.width - dw) / 2;
+            }
+            // Black bars
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, dx, dy, dw, dh);
+          };
+          img.src = frameData.bitmap;
+        }
+      });
+    }
+
+    // Alternative: Use SharedArrayBuffer or BroadcastChannel for same-origin windows
+    const bc = new BroadcastChannel('vstudio-program');
+    bc.onmessage = (e) => {
+      if (e.data && e.data.type === 'frame' && e.data.bitmap) {
+        const img = new Image();
+        img.onload = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const srcAspect = img.width / img.height;
+          const dstAspect = canvas.width / canvas.height;
+          let dx = 0, dy = 0, dw = canvas.width, dh = canvas.height;
+          if (srcAspect > dstAspect) {
+            dh = canvas.width / srcAspect;
+            dy = (canvas.height - dh) / 2;
+          } else {
+            dw = canvas.height * srcAspect;
+            dx = (canvas.width - dw) / 2;
+          }
+          ctx.fillStyle = '#000';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, dx, dy, dw, dh);
+        };
+        img.src = e.data.bitmap;
+      }
+    };
+
+    // Exit fullscreen with Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (window.electronAPI) window.electronAPI.send('window-close');
+      }
+    });
+  </script>
+</body>
+</html>

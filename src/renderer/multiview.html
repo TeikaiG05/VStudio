@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>VStudio - MultiView</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #0a0a15;
+      font-family: 'Inter', sans-serif;
+      color: #e8e8f0;
+    }
+    .toolbar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 12px;
+      background: #141428;
+      border-bottom: 1px solid #2a2a4a;
+      height: 34px;
+    }
+    .toolbar select {
+      background: #1a1a36; color: #e8e8f0;
+      border: 1px solid #2a2a4a; border-radius: 3px;
+      padding: 2px 8px; font-size: 11px;
+      outline: none; cursor: pointer;
+    }
+    .toolbar .title {
+      font-size: 12px; font-weight: 600; color: #a0a0c0;
+    }
+    .grid {
+      display: grid; flex: 1;
+      width: 100%; height: calc(100vh - 34px);
+      gap: 2px; padding: 2px;
+      background: #111;
+    }
+    .grid.g2x2 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+    .grid.g3x3 { grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; }
+    .grid.g4x4 { grid-template-columns: repeat(4,1fr); grid-template-rows: repeat(4,1fr); }
+    .grid.g1plus4 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
+    .grid.g1plus4 .cell:first-child { grid-row: span 2; }
+
+    .cell {
+      position: relative; background: #000; overflow: hidden;
+    }
+    .cell canvas {
+      width: 100%; height: 100%; object-fit: contain; display: block;
+    }
+    .cell-label {
+      position: absolute; top: 4px; left: 4px;
+      background: rgba(0,0,0,0.75); color: #ccc;
+      padding: 2px 8px; border-radius: 2px;
+      font-size: 10px; font-weight: 700; z-index: 1;
+    }
+    .cell.preview .cell-label { background: #2ecc71; color: #fff; }
+    .cell.program .cell-label { background: #e74c3c; color: #fff; }
+    .cell.preview { outline: 2px solid #2ecc71; outline-offset: -2px; }
+    .cell.program { outline: 2px solid #e74c3c; outline-offset: -2px; }
+    .cell-meter {
+      position: absolute; right: 4px; top: 4px; bottom: 4px;
+      width: 4px; background: #1a1a2e; border-radius: 2px;
+      overflow: hidden; z-index: 1;
+    }
+    .cell-meter-fill {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(to top, #2ecc71 0%, #2ecc71 60%, #f1c40f 80%, #e74c3c 100%);
+      transition: height 80ms linear;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span class="title">MultiView</span>
+    <select id="layout-select">
+      <option value="g2x2">2x2</option>
+      <option value="g3x3">3x3</option>
+      <option value="g4x4">4x4</option>
+      <option value="g1plus4">1+4</option>
+    </select>
+  </div>
+  <div class="grid g2x2" id="grid">
+    <div class="cell program" id="cell-0">
+      <span class="cell-label">PROGRAM</span>
+      <canvas width="960" height="540"></canvas>
+    </div>
+    <div class="cell preview" id="cell-1">
+      <span class="cell-label">PREVIEW</span>
+      <canvas width="960" height="540"></canvas>
+    </div>
+    <div class="cell" id="cell-2">
+      <span class="cell-label">Input 1</span>
+      <canvas width="960" height="540"></canvas>
+    </div>
+    <div class="cell" id="cell-3">
+      <span class="cell-label">Input 2</span>
+      <canvas width="960" height="540"></canvas>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * MultiView - Shows multiple inputs simultaneously in a grid
+     */
+    const grid = document.getElementById('grid');
+    const layoutSelect = document.getElementById('layout-select');
+
+    // Handle layout changes
+    layoutSelect.addEventListener('change', (e) => {
+      grid.className = 'grid ' + e.target.value;
+      rebuildCells();
+    });
+
+    function rebuildCells() {
+      const layout = layoutSelect.value;
+      let count = 4;
+      if (layout === 'g3x3') count = 9;
+      else if (layout === 'g4x4') count = 16;
+      else if (layout === 'g1plus4') count = 5;
+
+      grid.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.id = `cell-${i}`;
+
+        if (i === 0) {
+          cell.classList.add('program');
+          cell.innerHTML = '<span class="cell-label">PROGRAM</span>';
+        } else if (i === 1) {
+          cell.classList.add('preview');
+          cell.innerHTML = '<span class="cell-label">PREVIEW</span>';
+        } else {
+          cell.innerHTML = `<span class="cell-label">Input ${i - 1}</span>`;
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 960;
+        canvas.height = 540;
+        cell.appendChild(canvas);
+
+        // Add audio meter
+        const meter = document.createElement('div');
+        meter.className = 'cell-meter';
+        meter.innerHTML = '<div class="cell-meter-fill" style="height:0%"></div>';
+        cell.appendChild(meter);
+
+        grid.appendChild(cell);
+      }
+    }
+
+    // Listen for updates from main window
+    const bc = new BroadcastChannel('vstudio-multiview');
+    bc.onmessage = (e) => {
+      if (e.data && e.data.type === 'update') {
+        // Update cell canvases with received frame data
+        const cells = e.data.cells || [];
+        cells.forEach((cellData, i) => {
+          const cell = document.getElementById(`cell-${i}`);
+          if (!cell) return;
+          const canvas = cell.querySelector('canvas');
+          if (!canvas || !cellData.bitmap) return;
+
+          const img = new Image();
+          img.onload = () => {
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          };
+          img.src = cellData.bitmap;
+
+          // Update label
+          const label = cell.querySelector('.cell-label');
+          if (label && cellData.label) label.textContent = cellData.label;
+
+          // Update tally
+          cell.classList.remove('preview', 'program');
+          if (cellData.tally === 'program') cell.classList.add('program');
+          else if (cellData.tally === 'preview') cell.classList.add('preview');
+        });
+      }
+    };
+
+    // Draw placeholder text on each cell canvas
+    document.querySelectorAll('.cell canvas').forEach((canvas, i) => {
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0a0a15';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#333';
+      ctx.font = '14px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(i === 0 ? 'Program' : i === 1 ? 'Preview' : `Input ${i - 1}`, canvas.width/2, canvas.height/2);
+    });
+  </script>
+</body>
+</html>
